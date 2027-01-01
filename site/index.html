@@ -593,7 +593,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
     }
   };
   const plows = async () => {
-    const j = await getj("plows.json"), t = Date.parse(j.at), a = (j.streets || []).map((x) => [x.name, Date.parse(x.plowed)]).filter((x) => STREETS.includes(x[0]) && x[1] <= t);
+    const j = await getj("https://raw.githubusercontent.com/zfiddy/donner-party-blog/data/plows.json"), t = Date.parse(j.at), a = (j.streets || []).map((x) => [x.name, Date.parse(x.plowed)]).filter((x) => STREETS.includes(x[0]) && x[1] <= t);
     if (!t || t > Date.now() + 6e5 || a.length !== STREETS.length) throw Error("bad plow file");
     PLOWAT = t;
     PLOWS = a;
