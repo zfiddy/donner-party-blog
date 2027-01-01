@@ -197,6 +197,24 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   for (const k in D) D[k].checked = T0;
   const LIVE = true, CAMT = at("31T10:31"), CAB = "https://jerryfiddler.com/Cams/tdhouse.jpg", CAMS = [["hwy80atapplegate", "Applegate"], ["hwy80atcolfax", "Colfax"], ["hwy80atkingvaleeb2", "Kingvale, eastbound"], ["hwy80atkingvalewb", "Kingvale, westbound"], ["hwy80atsodaspringseb", "Soda Springs"], ["hwy80atcastlepeak", "Castle Peak"], ["hwy80atdonnersummit", "Donner Summit"], ["hwy80atdonnerlake", "Donner Lake"], ["hwy80at267", "Truckee, at Highway 267"], ["hwy89atwestriver", "West River Street, Truckee"], ["hwy89atolympicvalley", "Olympic Valley Road"], ["hwy89atalpinemeadows", "Alpine Meadows Road"]];
   const OS = { at: at("31T17:16"), v: [["Palisades", 51], ["Tahoe Donner", 40], ["Sugar Bowl", 45], ["Northstar", 39]] }, PMAP = "https://citizeninsights.geotab.com/#/truckee";
+  const dark = (now = Date.now()) => {
+    const d = Math.floor(now / 864e5 - 120.2 / 360) - 20454, M = d % 365 * 2 * Math.PI / 365, eq = 229.2 * (75e-6 + 1868e-6 * Math.cos(M) - 0.032077 * Math.sin(M) - 0.014615 * Math.cos(2 * M) - 0.040849 * Math.sin(2 * M)), dec = 6918e-6 - 0.399912 * Math.cos(M) + 0.070257 * Math.sin(M) - 6758e-6 * Math.cos(2 * M) + 907e-6 * Math.sin(2 * M), la = 39.33 * Math.PI / 180, H = Math.acos(-0.01454 / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec)) * 720 / Math.PI, noon = 720 + 4 * 120.2 - eq, m = ((now / 6e4 - noon) % 1440 + 2160) % 1440 - 720;
+    return Math.abs(m) > H;
+  };
+  const snowing = () => {
+    const x = SKY[SKY.length - 1];
+    return x && Date.now() - x[0] < 108e5 ? x[1] > 0 : !!D.town.seen && Date.now() - D.town.at < 108e5 && /snow/i.test(D.town.short);
+  };
+  const roadLook = () => {
+    for (const k of ["road", "hwy89"]) {
+      const o = D[k];
+      if (o.w == null) continue;
+      const c = o.w === 1 || o.w === 2, y = c ? [snowing() && "snowing", dark() && "dark"].filter(Boolean) : [];
+      o.level = o.w > 2 ? "stop" : y.length ? "warn" : "ok";
+      o.easy = c && !y.length;
+      o.note = o.rn + (y.length ? ". " + (y.length > 1 ? "Snowing and dark" : y[0] === "dark" ? "Dark out" : "Snowing") + " now" : o.easy ? ". Daylight only" : "");
+    }
+  };
   const snowed = (t) => {
     const now = Date.now();
     if (!SKY.length || SKY[0][0] > t + 54e5 || now - SKY[SKY.length - 1][0] > 108e5) return null;
@@ -319,6 +337,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   const replaced = () => POSTS.ops && (POSTS.ops.u !== PB || POSTS.ops.at > PAT);
   const render = () => {
     applySki();
+    roadLook();
     document.querySelectorAll("[data-post]").forEach((b) => {
       const x = POSTS[b.dataset.post];
       if (!x) {
@@ -330,12 +349,12 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       h.append(a);
       b.replaceChildren(h, el("p", "", x.e), when(x.at, x.w, "", 36, "p"));
     });
-    const lv = [D.road.level, D.weather.level];
-    $("call").textContent = old(D.road) || old(D.weather) ? "These reports are staler than the 1846 provisions. Check Caltrans." : /^closed/i.test(D.road.short) ? "I-80 is " + D.road.short.toLowerCase() + ". Not a driving day." + BEAT : /^traffic held/i.test(D.road.short) ? "Traffic is being held on I-80. Not a driving day." + BEAT : lv.includes("stop") ? "Not a driving day." + BEAT : lv.includes("warn") ? "Drivable with care. Check Caltrans first, and pack more snacks than they did in 1846." : "Looks clear. Lansford Hastings said that too. Check Caltrans before you go.";
+    const lv = [D.road.level];
+    $("call").textContent = old(D.road) || old(D.weather) ? "These reports are staler than the 1846 provisions. Check Caltrans." : /^closed/i.test(D.road.short) ? "I-80 is " + D.road.short.toLowerCase() + ". Not a driving day." + BEAT : /^traffic held/i.test(D.road.short) ? "Traffic is being held on I-80. Not a driving day." + BEAT : lv.includes("stop") ? "Not a driving day." + BEAT : lv.includes("warn") ? "Dicey: chains on" + (/Snowing and dark/.test(D.road.note) ? ", snowing and dark" : /Snowing/.test(D.road.note) ? ", and it’s snowing" : /Dark/.test(D.road.note) ? ", and it’s dark" : "") + ". Check Caltrans first, and pack more snacks than they did in 1846." : D.road.easy ? "It’s a go, carefully. Chain controls are up, so drive in daylight and pack more snacks than they did in 1846." : "Looks clear. Lansford Hastings said that too. Check Caltrans before you go.";
     $("board").replaceChildren(...Object.keys(NAME).map((k) => {
       const s = D[k], a = el("a", old(s) ? "cam" : s.level);
       a.href = "#" + NAME[k][1];
-      a.append(el("small", "", NAME[k][0] + (HAND.includes(k) && !s.live ? ", " + dname(D[k].day, { weekday: "long" }) : "")), el("em", "", old(s) ? "Check" : /^closed/i.test(s.short) && s.level === "stop" ? "Closed" : TAG[s.level]), el("b", "", old(s) ? "No current report" : s.short), el("small", "", old(s) ? "Last one: " + fmt(s.at) : k === "town" ? townNote(s) : s.note), when(s.at, "As of ", LIVE && HAND.includes(k) && !s.live ? ". Not live" : "", k === "road" || k === "hwy89" ? 1 : 4));
+      a.append(el("small", "", NAME[k][0] + (HAND.includes(k) && !s.live ? ", " + dname(D[k].day, { weekday: "long" }) : "")), el("em", "", old(s) ? "Check" : /^closed/i.test(s.short) && s.level === "stop" ? "Closed" : s.easy ? "Go easy" : TAG[s.level]), el("b", "", old(s) ? "No current report" : s.short), el("small", "", old(s) ? "Last one: " + fmt(s.at) : k === "town" ? townNote(s) : s.note), when(s.at, "As of ", LIVE && HAND.includes(k) && !s.live ? ". Not live" : "", k === "road" || k === "hwy89" ? 1 : 4));
       return a;
     }), (() => {
       const st = Date.now() - PLOWAT > 144e5 || !PLOWS.length, R = ["ok", "warn", "stop"], z = st ? null : PLOWS.map((x) => ({ nm: x[0].split(" ")[0], t: x[1], ...plowed(x[1]) })).sort((x, y) => R.indexOf(y.level) - R.indexOf(x.level) || x.t - y.t)[0], a = el("a", st ? "cam" : z.level);
@@ -467,6 +486,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       o.at = when2;
       o.checked = Date.now();
       o.src = "Caltrans chain control feed, live";
+      o.w = w;
       o.level = w > 2 ? "stop" : w ? "warn" : "ok";
       const f = on[0], l = on[on.length - 1], span = on.length ? f.n === l.n ? "at " + f.n : f.n + " to " + l.n : "";
       const dir = (v) => {
@@ -474,7 +494,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
         return { both: d.length > 1, d: (d[0] || "").toLowerCase(), t: d.map((x) => x + " at " + z.find((p) => p.d === x).n).join(", ").replace(/, (.)/, (m, c) => ", " + c.toLowerCase()) };
       }, q = dir(w);
       o.short = w === 5 ? q.both ? "Closed" : "Closed " + q.d : w === 4 ? "Traffic held" : w ? "Chains required" : "No chain controls";
-      o.note = w > 3 ? q.t : w ? CODE[w] + ", " + span : "Check Caltrans for crashes and closures";
+      o.rn = o.note = w > 3 ? q.t : w ? CODE[w] + ", " + span : "Check Caltrans for crashes and closures";
       const by = [...new Set(a.map((p) => p.d))].map((d) => {
         const z = a.filter((p) => p.d === d && p.s > 0 && p.s < 4), q2 = z.map((p) => p.s);
         return z.length ? "".concat(d, " chains: ").concat(Math.min(...q2) < Math.max(...q2) ? "up to " : "").concat(CODE[Math.max(...q2)], ", ").concat(z[0].n === z[z.length - 1].n ? z[0].n : z[0].n + " to " + z[z.length - 1].n, ".") : "".concat(d, " chains: none required.");
@@ -552,7 +572,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
     o.lines = [{ t: "Truckee airport: " + wxs.toLowerCase() + f + (vis ? ", " + vis.toLowerCase() : "") + ".", u: "https://forecast.weather.gov/MapClick.php?lat=39.27398&lon=-120.12487" }, ...o.base];
   };
   const LIFTS = "https://mtnpowder.com/feed?resortId=61", AREA = { palisades: ["Palisades Peak", "Emigrant Peak", "High Camp", "Granite Peak", "Snow King Peak", "KT Peak"], alpine: ["Summit Peak", "Scott/Lakeview Peak", "Sherwood Bowl"] };
-  const BIG = { palisades: ["KT-22", "Red Dog"], alpine: ["Summit", "Roundhouse"] };
+  const BIG = { palisades: ["KT-22", "Red Dog", "Siberia", "Shirley Lake", "Solitude", "Granite Chief"], alpine: ["Summit", "Roundhouse", "Sherwood", "Lakeview"] };
   const lifts = async () => {
     const j = await getj(LIFTS), at2 = Date.parse(j.LastUpdate), R = j.SnowReport || {}, d = skiDay(), next = {}, num = (v) => v != null && v !== "" && isFinite(v) ? +v : null;
     const fa = Date.parse(R.LastUpdate), fr = [["Palisades, base", R.BaseArea], ["Palisades, mid-mountain", R.MidMountainArea], ["Alpine, base", R.Station4], ["Alpine, mid-mountain", R.Station5]].filter((x) => x[1]).map(([n, a]) => {
@@ -585,16 +605,16 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       if (ch) L.push({ t: "The resort last changed a lift status here at " + clock(ch) + ".", u: MR });
       const e = SKI[d] && SKI[d][k];
       if (e) e.lines.forEach((l) => L.push({ t: dname(d, { weekday: "long" }) + " plan, from the resort blog " + clock(PAT) + ": " + l.t, u: l.u, plan: true }));
-      const has = (n, b2) => g[n].some((x) => x.indexOf(b2) === 0), and = (x) => x.join(" and "), up = BIG[k].filter((b2) => has("open", b2)), soon = BIG[k].filter((b2) => has("plan", b2) || has("maybe", b2)), sure = soon.every((b2) => has("plan", b2)), all = up.length === BIG[k].length, miss = BIG[k].filter((b2) => !up.includes(b2)).map((b2) => b2 + (has("hold", b2) ? " on hold" : soon.includes(b2) ? " may open" : " closed")).join(", "), cnt = o + " of " + a.length + " lifts open";
+      const has = (n, b2) => g[n].some((x) => x.indexOf(b2) === 0), some = (x) => x.length < 3 ? x.join(" and ") : x.slice(0, 2).join(", ") + " and " + (x.length - 2) + " more", up = BIG[k].filter((b2) => has("open", b2)), soon = BIG[k].filter((b2) => has("plan", b2) || has("maybe", b2)), held = BIG[k].filter((b2) => has("hold", b2)), sure = soon.every((b2) => has("plan", b2)), cnt = o + " of " + a.length + " lifts open", wait = held.length ? some(held) + " on hold. " : soon.length ? some(soon) + (sure ? " scheduled. " : " may open. ") : "";
       next[k] = {
         checked: Date.now(),
         at: at2,
         day: d,
         live: true,
         src: "Palisades Tahoe lift feed, live",
-        level: all ? "ok" : o || w ? "warn" : "stop",
-        short: up.length ? and(up) + " open" : o ? "No big lifts yet" : soon.length ? and(soon) + (sure ? " scheduled" : " may open") : w ? pl(w) + " may open" : "No lifts open",
-        note: all ? cnt : o ? miss + ". " + cnt : w ? "None running now" : "Nothing scheduled in the feed",
+        level: up.length ? "ok" : o || w ? "warn" : "stop",
+        short: up.length ? some(up) + " open" : o ? "No big lifts yet" : soon.length ? some(soon) + (sure ? " scheduled" : " may open") : w ? pl(w) + " may open" : "No lifts open",
+        note: o ? wait + cnt : w ? "None running now" : "Nothing scheduled in the feed",
         lines: L
       };
     }
