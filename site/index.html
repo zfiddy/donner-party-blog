@@ -197,7 +197,9 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   };
   for (const k in D) D[k].checked = T0;
   const LIVE = true, CAMT = at("31T10:31"), CAB = "https://jerryfiddler.com/Cams/tdhouse.jpg", CAMS = [["hwy80atapplegate", "Applegate"], ["hwy80atcolfax", "Colfax"], ["hwy80atkingvaleeb2", "Kingvale, eastbound"], ["hwy80atkingvalewb", "Kingvale, westbound"], ["hwy80atsodaspringseb", "Soda Springs"], ["hwy80atcastlepeak", "Castle Peak"], ["hwy80atdonnersummit", "Donner Summit"], ["hwy80atdonnerlake", "Donner Lake"], ["hwy80at267", "Truckee, at Highway 267"], ["hwy89atwestriver", "West River Street, Truckee"], ["hwy89atolympicvalley", "Olympic Valley Road"], ["hwy89atalpinemeadows", "Alpine Meadows Road"]];
-  const OS = { at: at("31T17:16"), v: [["Palisades", 51], ["Tahoe Donner", 40], ["Sugar Bowl", 45], ["Northstar", 39]] }, PLOWAT = at("31T17:00"), PLOWS = [["Lausanne Way, loop off Hansel", at("31T14:50")], ["Hansel Avenue", at("31T16:39")], ["Northwoods Boulevard, Donner Pass Road to Hansel", at("31T15:24")]], PMAP = "https://citizeninsights.geotab.com/#/truckee";
+  const OS = { at: at("31T17:16"), v: [["Palisades", 51], ["Tahoe Donner", 40], ["Sugar Bowl", 45], ["Northstar", 39]] }, PMAP = "https://citizeninsights.geotab.com/#/truckee";
+  let PLOWAT = 0, PLOWS = [];
+  const STREETS = ["Lausanne Way, loop off Hansel", "Hansel Avenue", "Northwoods Boulevard, Donner Pass Road to Hansel"];
   const NAME = { road: ["I-80 to Truckee", "drive"], hwy89: ["Highway 89 to Alpine Meadows", "drive"], weather: ["Weather", "snow"], palisades: ["Palisades", "palisades"], alpine: ["Alpine", "palisades"], town: ["Truckee and Tahoe Donner", "truckee"] }, TAG = { stop: "Nope", warn: "Dicey", ok: "Send it" };
   const $ = (i) => document.getElementById(i), el = (t, c, x) => {
     const e = document.createElement(t);
@@ -320,9 +322,10 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       a.append(el("small", "", NAME[k][0] + (HAND.includes(k) && !s.live ? ", " + dname(D[k].day, { weekday: "long" }) : "")), el("em", "", old(s) ? "Check" : /^closed/i.test(s.short) && s.level === "stop" ? "Closed" : TAG[s.level]), el("b", "", old(s) ? "No current report" : s.short), el("small", "", old(s) ? "Last one: " + fmt(s.at) : k === "town" ? townNote(s) : s.note), when(s.at, "As of ", LIVE && HAND.includes(k) && !s.live ? ". Not live" : "", k === "road" || k === "hwy89" ? 1 : 4));
       return a;
     }), (() => {
-      const st = Date.now() - PLOWAT > 648e5, a = el("a", st ? "cam" : "ok");
+      const st = Date.now() - PLOWAT > 648e5 || !PLOWS.length, low = st ? 0 : Math.min(...PLOWS.map((x) => x[1])), far = Date.now() - low > 432e5, a = el("a", st ? "cam" : far ? "warn" : "ok");
       a.href = "#truckee";
-      a.append(el("small", "", "Tahoe Donner plows"), el("em", "", st ? "Check" : "Plowed"), el("b", "", st ? "No current report" : "Lausanne, Hansel, Northwoods"), el("small", "", st ? "Open the live plow map" : "All three plowed Thursday afternoon"), when(PLOWAT, "As of ", ". Not live", 4));
+      a.append(el("small", "", "Tahoe Donner plows"), el("em", "", st ? "Check" : far ? "Dicey" : "Plowed"), el("b", "", st ? "No current report" : "Lausanne, Hansel, Northwoods"), el("small", "", st ? "Open the live plow map" : "All plowed since " + clock(low)));
+      if (PLOWAT) a.append(when(PLOWAT, "As of ", ". Not live", 4));
       return a;
     })(), (() => {
       const a = el("a", "cam");
@@ -335,7 +338,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       li.append(when(t, "plowed ", "", 4, "span"));
       return li;
     }));
-    $("plowat").replaceChildren("From the Town’s plow GPS map. Each time is for the part plowed longest ago. ", when(PLOWAT, "As of ", ".", 4, "span"));
+    $("plowat").replaceChildren(...PLOWAT ? ["From the Town’s plow GPS map. Each time is for the part plowed longest ago. ", when(PLOWAT, "As of ", ".", 4, "span")] : ["No plow times here right now. Use the live map below."]);
     {
       const f = Date.now() - OS.at > 1296e5;
       $("osn").replaceChildren(...f ? [] : OS.v.map(([n, v]) => {
@@ -589,6 +592,12 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       POSTS[k] = { t: plain(x.title.rendered), e: e.length > 150 ? e.slice(0, 150).replace(/\s+\S*$/, "") + "…" : e, u: x.link, at: Math.max(d, m), w: m - d > 6e5 ? "Updated " : "Posted " };
     }
   };
+  const plows = async () => {
+    const j = await getj("plows.json"), t = Date.parse(j.at), a = (j.streets || []).map((x) => [x.name, Date.parse(x.plowed)]).filter((x) => STREETS.includes(x[0]) && x[1] <= t);
+    if (!t || t > Date.now() + 6e5 || a.length !== STREETS.length) throw Error("bad plow file");
+    PLOWAT = t;
+    PLOWS = a;
+  };
   if (LIVE) {
     const go = async () => {
       const b = $("go"), bad = [], busy = b.disabled;
@@ -596,10 +605,10 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       b.disabled = true;
       b.textContent = "Scouts out";
       let back = 0;
-      $("msg").textContent = "Scouts out: 0 of 6 back.";
+      $("msg").textContent = "Scouts out: 0 of 7 back.";
       document.querySelectorAll("[data-cam]").forEach((i) => i.src = cu(i.dataset.cam) + "?t=" + Date.now());
-      await Promise.all([[roads, "Caltrans"], [wx, "the Weather Service"], [obs, "the Truckee weather station"], [lifts, "the resort’s lift feed"], [power, "the outage map"], [posts, "the resort’s blogs"]].map(([f, n]) => f().catch(() => bad.push(n)).then(() => $("msg").textContent = "Scouts out: ".concat(++back, " of 6 back."))));
-      if (bad.length < 6) PULL = Date.now();
+      await Promise.all([[roads, "Caltrans"], [wx, "the Weather Service"], [obs, "the Truckee weather station"], [lifts, "the resort’s lift feed"], [power, "the outage map"], [posts, "the resort’s blogs"], [plows, "the saved plow times"]].map(([f, n]) => f().catch(() => bad.push(n)).then(() => $("msg").textContent = "Scouts out: ".concat(++back, " of 7 back."))));
+      if (bad.length < 7) PULL = Date.now();
       FTRIED = true;
       render();
       $("msg").textContent = bad.length ? "Couldn’t reach " + bad.join(" or ") + ". Check the time on each line." : "Roads, weather, lifts, power and cameras are current.";
