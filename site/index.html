@@ -88,7 +88,10 @@ header{position:relative;overflow:hidden;padding-bottom:0}header .in{position:re
 .r{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35;margin-bottom:4px}.r i{height:14px;background:var(--bar);flex:none;border-radius:0 3px 3px 0}.b1 i{background:var(--bar2)}.b2 i{background:var(--bar3)}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0;font-size:15px}.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;background:var(--bar)}.key span:nth-child(2)::before{background:var(--bar2)}.key span:nth-child(3)::before{background:var(--bar3)}
 </style>
-<section class="band" id="p-snow" data-tab="snow"><div class="in"><h2>Snow forecast</h2>
+<section class="band" id="p-snow" data-tab="snow"><div class="in"><h2>Recent snow</h2>
+<style>#fell{width:100%;max-width:720px;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}#fell th,#fell td{padding:10px 0 10px 10px;border-top:1px solid var(--line);text-align:right;font-weight:600;vertical-align:top}#fell th:first-child{text-align:left;padding-left:0;line-height:1.3}#fell thead th{border:0;font-size:14px;color:var(--mute);padding-bottom:4px;vertical-align:bottom;line-height:1.25}#fell small{display:block;font-size:14px;font-weight:400;color:var(--mute)}#fell td{font-size:19px;white-space:nowrap}</style>
+<table id="fell" hidden><thead><tr><th scope="col">Inches</th><th scope="col">24 hours</th><th scope="col">3 days</th><th scope="col">7 days</th><th scope="col">On the ground</th></tr></thead><tbody></tbody></table><p id="fsum" style="margin-top:12px"></p><p class="mute" id="fat"></p>
+<h2 style="margin-top:44px">Snow forecast</h2>
 <style>#osn{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 20px;margin:8px 0}#osn b{display:block;font-size:32px;font-weight:800;line-height:1.1}</style>
 <h3>OpenSnow, next 5 days</h3><div id="osn"></div><p class="mute" id="osat"></p><p><a href="https://opensnow.com/dailysnow/tahoe">Tahoe Daily Snow on OpenSnow</a></p>
 <h3>National Weather Service, day by day</h3>
@@ -257,7 +260,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   };
   for (const k of ["palisades", "alpine"]) SKI["2027-01-03"][k] = { short: "Another storm due", note: "Wind holds and delays possible", lines: [{ t: "Snow and strong wind are expected from early Sunday. Ridge gusts could top 70 mph.", u: PB }, { t: "The resort hasn’t listed lifts for Sunday.", u: PB }, PK] };
   const BEAT = " The original party also thought they could beat the weather.", HAND = ["palisades", "alpine"];
-  let PULL = 0;
+  let PULL = 0, FELL = null, FTRIED = false;
   const day = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }), clock = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", ...day(t) === day(Date.now()) ? {} : { weekday: "short", month: "short", day: "numeric" } });
   const ago = (t) => {
     const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
@@ -322,6 +325,32 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
         return d;
       }));
       $("osat").replaceChildren(f ? "These totals have expired. Open OpenSnow for current ones." : when(OS.at, "As of ", ". Copied by hand, not live.", 12, "span"));
+    }
+    {
+      const t = $("fell"), f = FELL;
+      t.hidden = !f;
+      if (f) {
+        t.tBodies[0].replaceChildren(...f.rows.map((x) => {
+          const tr = el("tr"), h = el("th", "", x.n);
+          h.scope = "row";
+          if (x.e) h.append(el("small", "", x.e));
+          tr.append(h, ...x.v.map((v) => el("td", "", v == null ? "–" : v)));
+          return tr;
+        }));
+        $("fsum").textContent = [f.storm != null ? "Storm total: " + f.storm + " in." : "", f.season != null ? "Season so far: " + f.season + " in." : ""].filter(Boolean).join(" ");
+        $("fat").replaceChildren("From the resort’s snow report. ", when(f.at, "Reported ", ". ", 24, "span"), (() => {
+          const a = el("a", "", "Source");
+          a.href = MR;
+          return a;
+        })());
+      } else {
+        $("fsum").textContent = LIVE && !FTRIED ? "Getting the latest totals." : "Couldn’t get the snow totals. The resort’s mountain report has them.";
+        $("fat").replaceChildren((() => {
+          const a = el("a", "", "Open the mountain report");
+          a.href = MR;
+          return a;
+        })());
+      }
     }
     for (const k in D) {
       const s = D[k], box = document.querySelector("[data-s=".concat(k, "]")), u = el("ul", "facts");
@@ -482,9 +511,14 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   };
   const LIFTS = "https://mtnpowder.com/feed?resortId=61", AREA = { palisades: ["Palisades Peak", "Emigrant Peak", "High Camp", "Granite Peak", "Snow King Peak", "KT Peak"], alpine: ["Summit Peak", "Scott/Lakeview Peak", "Sherwood Bowl"] };
   const lifts = async () => {
-    const j = await getj(LIFTS), at2 = Date.parse(j.LastUpdate), R = j.SnowReport || {}, d = skiDay(), next = {};
+    const j = await getj(LIFTS), at2 = Date.parse(j.LastUpdate), R = j.SnowReport || {}, d = skiDay(), next = {}, num = (v) => v != null && v !== "" && isFinite(v) ? +v : null;
+    const fa = Date.parse(R.LastUpdate), fr = [["Palisades, base", R.BaseArea], ["Palisades, mid-mountain", R.MidMountainArea], ["Alpine, base", R.Station4], ["Alpine, mid-mountain", R.Station5]].filter((x) => x[1]).map(([n, a]) => {
+      const e = /el\. *([\d,]+)/.exec(a.Name || "");
+      return { n, e: e ? (+e[1].replace(/,/g, "")).toLocaleString("en-US") + " ft" : "", v: [a.Last24HoursIn, a.Last72HoursIn, a.Last7DaysIn, a.BaseIn].map(num) };
+    }).filter((x) => x.v.some((v) => v != null));
+    if (fa && fr.length) FELL = { at: fa, rows: fr, storm: num(R.StormTotalIn), season: num(R.SeasonTotalIn) };
     if (!at2) throw Error("no data");
-    const num = (v) => v != null && v !== "" && isFinite(v) ? +v : null, pl = (n) => n + (n === 1 ? " lift" : " lifts");
+    const pl = (n) => n + (n === 1 ? " lift" : " lifts");
     for (const k of HAND) {
       const a = [].concat(...j.MountainAreas.filter((x) => AREA[k].includes(x.Name)).map((x) => x.Lifts || [])).filter((l) => l.StatusEnglish);
       if (!a.length) throw Error("no lifts");
@@ -533,6 +567,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       document.querySelectorAll("[data-cam]").forEach((i) => i.src = cu(i.dataset.cam) + "?t=" + Date.now());
       await Promise.all([[roads, "Caltrans"], [wx, "the Weather Service"], [obs, "the Truckee weather station"], [lifts, "the resort’s lift feed"]].map(([f, n]) => f().catch(() => bad.push(n)).then(() => $("msg").textContent = "Scouts out: ".concat(++back, " of 4 back."))));
       if (bad.length < 4) PULL = Date.now();
+      FTRIED = true;
       render();
       $("msg").textContent = bad.length ? "Couldn’t reach " + bad.join(" or ") + ". Check the time on each line." : "Roads, weather, lifts and cameras are current.";
       b.disabled = false;
