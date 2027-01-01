@@ -298,7 +298,7 @@ if(b!=null&&m!=null&&sa)L.push({t:`New snow in 24 hours: ${b} in at the base, ${
 const ch=Math.max(...a.map(l=>Date.parse(l.UpdateDate)||0));if(ch)L.push({t:'The resort last changed a lift status here at '+clock(ch)+'.',u:MR});
 const e=SKI[d]&&SKI[d][k];if(e)e.lines.forEach(l=>L.push({t:dname(d,{weekday:'long'})+' plan, from the resort blog '+clock(PAT)+': '+l.t,u:l.u,plan:true}));
 const has=(n,b)=>g[n].some(x=>x.indexOf(b)===0),some=x=>x.length<3?x.join(' and '):x.slice(0,2).join(', ')+' and '+(x.length-2)+' more',up=BIG[k].filter(b=>has('open',b)),soon=BIG[k].filter(b=>has('plan',b)||has('maybe',b)),held=BIG[k].filter(b=>has('hold',b)),sure=soon.every(b=>has('plan',b)),cnt=o+' of '+a.length+' lifts open',wait=held.length?some(held)+' on hold. ':soon.length?some(soon)+(sure?' scheduled. ':' may open. '):'';
-next[k]={checked:Date.now(),at,day:d,live:true,src:'Palisades Tahoe lift feed, live',level:up.length>1?'ok':up.length||(!o&&soon.length)?'warn':'stop',short:up.length?some(up)+' open':o?'No big lifts open':soon.length?some(soon)+(sure?' scheduled':' may open'):w?pl(w)+' may open':'No lifts open',
+next[k]={checked:Date.now(),at,day:d,live:true,src:'Palisades Tahoe lift feed, live',level:up.length>1?'ok':up.length||(!o&&soon.length)?'warn':'stop',short:up.length?some(up)+' open':o?'No big lifts open':soon.length?some(soon)+(sure?' scheduled':' may open'):held.length?some(held)+' on hold':w?pl(w)+' may open':'No lifts open',
 note:o?wait+cnt:w?'None running now':'Nothing scheduled in the feed',lines:L}}
 Object.assign(D,next)};
 // Truckee Donner PUD outage counts, from the data behind the utility's own map
