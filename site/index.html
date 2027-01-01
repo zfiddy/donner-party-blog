@@ -612,8 +612,8 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
         day: d,
         live: true,
         src: "Palisades Tahoe lift feed, live",
-        level: up.length ? "ok" : o || w ? "warn" : "stop",
-        short: up.length ? some(up) + " open" : o ? "No big lifts yet" : soon.length ? some(soon) + (sure ? " scheduled" : " may open") : w ? pl(w) + " may open" : "No lifts open",
+        level: up.length > 1 ? "ok" : up.length || soon.length || held.length ? "warn" : "stop",
+        short: up.length ? some(up) + " open" : o ? "No big lifts open" : soon.length ? some(soon) + (sure ? " scheduled" : " may open") : w ? pl(w) + " may open" : "No lifts open",
         note: o ? wait + cnt : w ? "None running now" : "Nothing scheduled in the feed",
         lines: L
       };

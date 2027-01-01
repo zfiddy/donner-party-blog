@@ -281,7 +281,7 @@ const f=p.temperature.value==null?'':', '+Math.round(p.temperature.value*9/5+32)
 o.base??=o.lines;o.at=t;o.checked=Date.now();o.src='Truckee airport weather station';o.short=wxs+f;o.note=vis;o.seen=true;o.level=/heavy|freezing|blizzard|thunder/i.test(wxs)||(mi!=null&&mi<1)?'warn':'ok';o.lines=[{t:'Truckee airport: '+wxs.toLowerCase()+f+(vis?', '+vis.toLowerCase():'')+'.',u:'https://forecast.weather.gov/MapClick.php?lat=39.27398&lon=-120.12487'},...o.base]};
 // Palisades Tahoe lift feed, the one behind the resort's own lift report. 'Alpine' areas are listed; anything unrecognised is left out, never guessed.
 const LIFTS='https://mtnpowder.com/feed?resortId=61',AREA={palisades:['Palisades Peak','Emigrant Peak','High Camp','Granite Peak','Snow King Peak','KT Peak'],alpine:['Summit Peak','Scott/Lakeview Peak','Sherwood Bowl']};
-// The lifts that decide the Quick Look message for each mountain. Any one of them open is a go.
+// The lifts that decide the Quick Look message for each mountain. Two open is a go, one is dicey, none is a no unless one is on hold or planned.
 const BIG={palisades:['KT-22','Red Dog','Siberia','Shirley Lake','Solitude','Granite Chief'],alpine:['Summit','Roundhouse','Sherwood','Lakeview']};
 const lifts=async()=>{const j=await getj(LIFTS),at=Date.parse(j.LastUpdate),R=j.SnowReport||{},d=skiDay(),next={},num=v=>v!=null&&v!==''&&isFinite(v)?+v:null;
 // recent snow, kept even if the lift list can't be read. The resort writes '--' for a missing number.
@@ -298,7 +298,7 @@ if(b!=null&&m!=null&&sa)L.push({t:`New snow in 24 hours: ${b} in at the base, ${
 const ch=Math.max(...a.map(l=>Date.parse(l.UpdateDate)||0));if(ch)L.push({t:'The resort last changed a lift status here at '+clock(ch)+'.',u:MR});
 const e=SKI[d]&&SKI[d][k];if(e)e.lines.forEach(l=>L.push({t:dname(d,{weekday:'long'})+' plan, from the resort blog '+clock(PAT)+': '+l.t,u:l.u,plan:true}));
 const has=(n,b)=>g[n].some(x=>x.indexOf(b)===0),some=x=>x.length<3?x.join(' and '):x.slice(0,2).join(', ')+' and '+(x.length-2)+' more',up=BIG[k].filter(b=>has('open',b)),soon=BIG[k].filter(b=>has('plan',b)||has('maybe',b)),held=BIG[k].filter(b=>has('hold',b)),sure=soon.every(b=>has('plan',b)),cnt=o+' of '+a.length+' lifts open',wait=held.length?some(held)+' on hold. ':soon.length?some(soon)+(sure?' scheduled. ':' may open. '):'';
-next[k]={checked:Date.now(),at,day:d,live:true,src:'Palisades Tahoe lift feed, live',level:up.length?'ok':o||w?'warn':'stop',short:up.length?some(up)+' open':o?'No big lifts yet':soon.length?some(soon)+(sure?' scheduled':' may open'):w?pl(w)+' may open':'No lifts open',
+next[k]={checked:Date.now(),at,day:d,live:true,src:'Palisades Tahoe lift feed, live',level:up.length>1?'ok':up.length||soon.length||held.length?'warn':'stop',short:up.length?some(up)+' open':o?'No big lifts open':soon.length?some(soon)+(sure?' scheduled':' may open'):w?pl(w)+' may open':'No lifts open',
 note:o?wait+cnt:w?'None running now':'Nothing scheduled in the feed',lines:L}}
 Object.assign(D,next)};
 // Truckee Donner PUD outage counts, from the data behind the utility's own map
