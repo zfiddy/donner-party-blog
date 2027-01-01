@@ -1,0 +1,4 @@
+# Serves the finished page in site/. Nothing is built on Netlify.
+[build]
+  publish = "site"
+  command = ""
