@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>The Donner Party Operations Blog</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><meta name="apple-mobile-web-app-title" content="Donner Party"><meta name="application-name" content="Donner Party">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512.png"><meta name="apple-mobile-web-app-title" content="Donner Party"><meta name="application-name" content="Donner Party">
 <meta name="claude:search" content="A storm status page for the drive from the Bay Area to Truckee, Tahoe Donner and Palisades Tahoe. Falling snow, a snowman and a skier decorate the header. A cabin photo and a quick look board at the top shows I-80, Highway 89, Palisades, Alpine, the weather and the town at a glance. Tabs below hold chain controls, road camera pictures, a snowfall forecast, resort operations, outages, webcam links and emergency numbers. A send-a-scout button fetches newer reports, and every line shows when it was last updated. Also called Tahoe storm desk, a road conditions dashboard or ski trip hub.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Sancreek&display=swap">
 <style>
@@ -27,7 +27,7 @@ header h1 span{display:block}header h1 .n{font:400 clamp(34px,11vw,80px)/1 Sancr
 header h1 .o{display:flex;align-items:center;margin-top:10px;font-size:clamp(14px,2.4vw,20px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;color:#ffd23f}
 header h1 .o::before,header h1 .o::after{content:"";flex:1;height:2px;background:currentColor}header h1 .o::before{margin-right:14px}header h1 .o::after{margin-left:calc(14px - .2em)}
 #call{font-size:clamp(18px,2.4vw,22px);font-weight:700;margin:8px 0 14px}
-#board{background:#fff;color:#14202f;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1px}
+#board{background:#fff;color:#14202f;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1px}@media(max-width:1101px){#board a:last-child:nth-child(odd){grid-column:1/-1}}
 #board a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 14px;color:inherit;text-decoration:none;box-shadow:0 0 0 1px #cdd7e4}
 #board small{font-size:14px;color:#50607a;line-height:1.35}#board b{font-size:19px;line-height:1.25}
 #board em{grid-column:2;grid-row:1/5;font-style:normal;font-weight:800;font-size:15px;padding:6px 10px;border-radius:5px;min-width:66px;text-align:center}
@@ -92,6 +92,10 @@ header{position:relative;overflow:hidden;padding-bottom:0}header .in{position:re
 <section class="band" id="p-snow" data-tab="snow"><div class="in"><h2>Recent snow</h2>
 <style>#fell{width:100%;max-width:720px;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}#fell th,#fell td{padding:10px 0 10px 10px;border-top:1px solid var(--line);text-align:right;font-weight:600;vertical-align:top}#fell th:first-child{text-align:left;padding-left:0;line-height:1.3}#fell thead th{border:0;font-size:14px;color:var(--mute);padding-bottom:4px;vertical-align:bottom;line-height:1.25}#fell small{display:block;font-size:14px;font-weight:400;color:var(--mute)}#fell td{font-size:19px;white-space:nowrap}</style>
 <table id="fell" hidden><thead><tr><th scope="col">Inches</th><th scope="col">24 hours</th><th scope="col">3 days</th><th scope="col">7 days</th><th scope="col">Base depth</th></tr></thead><tbody></tbody></table><p id="fsum" style="margin-top:12px"></p><p class="mute" id="fat"></p>
+<h2 style="margin-top:44px" id="avh">Avalanche danger</h2>
+<style>#avs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:720px;margin:26px 0 10px;padding:0;list-style:none}#avs li{font-size:14px;line-height:1.25;color:var(--mute);text-align:center}#avs li::before{content:"";display:block;height:12px;margin-bottom:6px;background:var(--c);box-shadow:inset 0 0 0 1px #8888}#avs li[aria-current]{color:var(--ink);font-weight:700}#avs li[aria-current]::before{height:26px;margin-top:-14px}@media(max-width:480px){#avs li{font-size:11px;letter-spacing:-.02em}}#avb p+p{margin-top:8px}#avb ul+p{margin-top:14px}#avb .t{font-size:15px;color:var(--mute)}
+#avn{display:flex;align-items:center;margin-top:12px;font-size:24px;font-weight:800;line-height:1.15}#avn b{flex:none;display:grid;place-items:center;width:58px;height:58px;margin-right:14px;border-radius:6px;font-size:32px;box-shadow:inset 0 0 0 1px #8888}</style>
+<div id="avb"></div>
 <h2 style="margin-top:44px">Snow forecast</h2>
 <style>#osn{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 20px;margin:8px 0}#osn b{display:block;font-size:32px;font-weight:800;line-height:1.1}</style>
 <h3>OpenSnow, next 5 days</h3><div id="osn"></div><p class="mute" id="osat"></p><p><a href="https://opensnow.com/dailysnow/tahoe">Tahoe Daily Snow on OpenSnow</a></p>
@@ -102,7 +106,7 @@ header{position:relative;overflow:hidden;padding-bottom:0}header .in{position:re
 <a href="https://opensnow.com/dailysnow/palisadestahoe">OpenSnow: Palisades Daily Snow</a>
 <a href="https://opensnow.com/location/palisadestahoe/snow-report">OpenSnow: Palisades snow report</a>
 <a href="https://forecast.weather.gov/MapClick.php?lat=39.27398&lon=-120.12487">NWS point forecast near Truckee</a>
-<a href="https://www.sierraavalanchecenter.org/">Sierra Avalanche Center</a></div></div></div></div></section>
+<a href="https://www.sierraavalanchecenter.org/forecasts/avalanche/central-sierra-nevada">Sierra Avalanche Center forecast</a></div></div></div></div></section>
 <section class="band" id="p-palisades" data-tab="palisades"><div class="in"><div class="two"><div><h2>Palisades</h2><div data-s="palisades"></div></div><div id="alp"><h2>Alpine</h2><div data-s="alpine"></div></div></div>
 <style>.pt{font-size:19px;font-weight:700;line-height:1.3}[data-post] p+p{margin-top:4px}[data-post] .t{font-size:15px;color:var(--mute)}[data-post] .t.late{color:var(--red)}</style>
 <div class="two"><div><h3>Latest operations post</h3><div data-post="ops"></div></div><div><h3>Latest conditions post</h3><div data-post="wx"></div></div></div>
@@ -299,7 +303,8 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   };
   for (const k of ["palisades", "alpine"]) SKI["2027-01-03"][k] = { short: "Another storm due", note: "Wind holds and delays possible", lines: [{ t: "Snow and strong wind are expected from early Sunday. Ridge gusts could top 70 mph.", u: PB }, { t: "The resort hasn’t listed lifts for Sunday.", u: PB }, PK] };
   const BEAT = " The original party also thought they could beat the weather.", HAND = ["palisades", "alpine"];
-  let PWR = null, POSTS = {}, PULL = 0, FELL = null, FTRIED = false;
+  const AVU = "https://www.sierraavalanchecenter.org/forecasts/avalanche/central-sierra-nevada";
+  let AVY = null, PWR = null, POSTS = {}, PULL = 0, FELL = null, FTRIED = false;
   const day = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }), clock = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", ...day(t) === day(Date.now()) ? {} : { weekday: "short", month: "short", day: "numeric" } });
   const ago = (t) => {
     const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
@@ -336,9 +341,48 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   };
   const powerLine = () => PWR ? { t: "Power: ".concat(PWR.all ? out(PWR.all) + " out across Truckee Donner PUD" + (PWR.td != null ? ", " + (PWR.td ? PWR.td.toLocaleString("en-US") : "none") + " in Tahoe Donner" : "") : "no outages across Truckee Donner PUD", ". From the utility’s map at ").concat(clock(PWR.at), "."), u: "https://tdpud.outagemap.coop" } : { t: LIVE && !FTRIED ? "Checking for power outages." : "This page couldn’t check for power outages. Use the outage map.", u: "https://tdpud.outagemap.coop" };
   const replaced = () => POSTS.ops && (POSTS.ops.u !== PB || POSTS.ops.at > PAT);
+  const avNow = () => AVY && !AVY.off && AVY.n && AVY.end > Date.now() ? AVY : null;
+  const avBox = () => {
+    const v = avNow(), a = el("a", "", v ? "Full forecast, with danger by elevation" : "Sierra Avalanche Center forecast");
+    a.href = AVY ? AVY.u : AVU;
+    const w = el("p");
+    w.style.marginTop = "8px";
+    w.append(a);
+    if (!v) return [el("p", "", LIVE && !FTRIED && !AVY ? "Getting the avalanche rating." : AVY && AVY.off ? "The Sierra Avalanche Center isn’t rating danger right now." : AVY && !AVY.n ? "The center hasn’t given a danger rating for today." : AVY ? "The last rating has expired. Check the center for a new one." : "Couldn’t get the avalanche rating."), w];
+    const [nm, c, k] = AVL[v.n], h = el("p"), b = el("b", "", v.n);
+    h.id = "avn";
+    b.style.background = c;
+    b.style.color = k;
+    h.append(b, nm);
+    const ul = el("ul");
+    ul.id = "avs";
+    ul.setAttribute("aria-label", "Danger scale");
+    for (let i = 1; i < 6; i++) {
+      const li = el("li");
+      li.append(i + "", el("br"), AVL[i][0]);
+      li.style.setProperty("--c", AVL[i][1]);
+      if (i === v.n) li.setAttribute("aria-current", "true");
+      ul.append(li);
+    }
+    return [...v.warn ? [el("p", "st stop", "An avalanche warning is in effect.")] : [], h, ul, el("p", "", v.tip), el("p", "mute", "Highest rating at any elevation, for the Central Sierra backcountry. It isn’t a rating for open runs inside the resorts."), when(v.at, "Sierra Avalanche Center. Issued ", ". Good until " + fmt(v.end) + ".", 24, "p"), w];
+  };
+  const avTile = () => {
+    const v = avNow(), [nm, c, k] = AVL[v ? v.n : 0], a = el("a", "cam"), e = el("em", "", v ? v.n + " of 5" : "Check");
+    a.href = "#snow";
+    a.dataset.to = "avh";
+    if (v) {
+      e.style.background = c;
+      e.style.color = k;
+      if (v.n === 5) e.style.boxShadow = "0 0 0 2px #ed1c24";
+    }
+    a.append(el("small", "", "Backcountry avalanche danger"), e, el("b", "", v ? nm : "No current rating"), el("small", "", v ? v.warn ? "Avalanche warning in effect" : "Highest at any elevation" : "Open the forecast"));
+    if (v) a.append(when(v.at, "Issued ", "", 24));
+    return a;
+  };
   const render = () => {
     applySki();
     roadLook();
+    $("avb").replaceChildren(...avBox());
     document.querySelectorAll("[data-post]").forEach((b) => {
       const x = POSTS[b.dataset.post];
       if (!x) {
@@ -363,7 +407,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       a.append(el("small", "", "Tahoe Donner plows"), el("em", "", st ? "Check" : z.level === "ok" ? "Plowed" : TAG[z.level]), el("b", "", st ? "No recent plow report" : z.level === "ok" ? "All three plowed" : z.level === "warn" ? z.n ? "Snow building up" : "Not plowed recently" : "Snowed over"), el("small", "", st ? "Open the live plow map" : z.nm + " last plowed " + clock(z.t) + (z.n ? ", " + snowTxt(z.n) : "")));
       if (PLOWAT) a.append(when(PLOWAT, "As of ", "", 4));
       return a;
-    })(), (() => {
+    })(), avTile(), (() => {
       const a = el("a", "cam");
       a.href = "#cams";
       a.append(el("small", "", "Road cameras"), el("em", "", "Look"), el("b", "", "I-80 and Highway 89"), el("small", "", LIVE ? "Live pictures" : "Stills, tap for the current picture"), when(LIVE ? PULL || Date.now() : CAMT, LIVE ? "Reloaded " : "As of ", "", 1));
@@ -573,6 +617,11 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
     o.lines = [{ t: "Truckee airport: " + wxs.toLowerCase() + f + (vis ? ", " + vis.toLowerCase() : "") + ".", u: "https://forecast.weather.gov/MapClick.php?lat=39.27398&lon=-120.12487" }, ...o.base];
   };
   const LIFTS = "https://mtnpowder.com/feed?resortId=61", AREA = { palisades: ["Palisades Peak", "Emigrant Peak", "High Camp", "Granite Peak", "Snow King Peak", "KT Peak"], alpine: ["Summit Peak", "Scott/Lakeview Peak", "Sherwood Bowl"] };
+  const AVL = [["No rating", "#9aa7b8", "#000"], ["Low", "#50b848", "#000"], ["Moderate", "#fff200", "#000"], ["Considerable", "#f7941e", "#000"], ["High", "#ed1c24", "#fff"], ["Extreme", "#231f20", "#fff"]];
+  const avy = async () => {
+    const f = (await getj("https://api.avalanche.org/v2/public/products/map-layer/SAC")).features, p = (f.find((x) => x.properties.name === "Central Sierra Nevada") || f[0]).properties, z = (s) => Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : s + "Z") || 0;
+    AVY = { n: p.danger_level >= 1 && p.danger_level <= 5 ? p.danger_level : 0, at: z(p.start_date), end: z(p.end_date), tip: p.travel_advice || "", warn: !!(p.warning && p.warning.product), off: !!p.off_season, u: /^https:\/\/www\.sierraavalanchecenter\.org\//.test(p.link) ? p.link : AVU };
+  };
   const BIG = { palisades: ["KT-22", "Red Dog", "Siberia", "Shirley Lake", "Solitude", "Granite Chief"], alpine: ["Summit", "Roundhouse", "Sherwood", "Lakeview"] };
   const lifts = async () => {
     const j = await getj(LIFTS), at2 = Date.parse(j.LastUpdate), R = j.SnowReport || {}, d = skiDay(), next = {}, num = (v) => v != null && v !== "" && isFinite(v) ? +v : null;
@@ -656,13 +705,13 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
       b.disabled = true;
       b.textContent = "Scouts out";
       let back = 0;
-      $("msg").textContent = "Scouts out: 0 of 8 back.";
+      $("msg").textContent = "Scouts out: 0 of 9 back.";
       document.querySelectorAll("[data-cam]").forEach((i) => i.src = cu(i.dataset.cam) + "?t=" + Date.now());
-      await Promise.all([[roads, "Caltrans"], [wx, "the Weather Service"], [obs, "the Truckee weather station"], [lifts, "the resort’s lift feed"], [power, "the outage map"], [posts, "the resort’s blogs"], [plows, "the saved plow times"], [sky, "the snow record"]].map(([f, n]) => f().catch(() => bad.push(n)).then(() => $("msg").textContent = "Scouts out: ".concat(++back, " of 8 back."))));
-      if (bad.length < 8) PULL = Date.now();
+      await Promise.all([[roads, "Caltrans"], [wx, "the Weather Service"], [obs, "the Truckee weather station"], [lifts, "the resort’s lift feed"], [power, "the outage map"], [posts, "the resort’s blogs"], [plows, "the saved plow times"], [sky, "the snow record"], [avy, "the avalanche center"]].map(([f, n]) => f().catch(() => bad.push(n)).then(() => $("msg").textContent = "Scouts out: ".concat(++back, " of 9 back."))));
+      if (bad.length < 9) PULL = Date.now();
       FTRIED = true;
       render();
-      $("msg").textContent = bad.length ? "Couldn’t reach " + bad.join(" or ") + ". Check the time on each line." : "Roads, weather, lifts, power and cameras are current.";
+      $("msg").textContent = bad.length ? "Couldn’t reach " + bad.join(" or ") + ". Check the time on each line." : "Roads, weather, lifts, avalanche danger, power and cameras are current.";
       b.disabled = false;
       b.textContent = "Send a scout for new info";
     };
@@ -680,10 +729,12 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   }).join("");
   render();
   tab();
+  let TO = "";
   const jump = () => {
-    const m = document.querySelector("main"), n = $("tabs");
-    scrollTo(0, Math.max(0, Math.round(m.getBoundingClientRect().top + pageYOffset - n.offsetHeight)));
-  }, show = () => {
+    const m = TO && $(TO), n = $("tabs");
+    scrollTo(0, Math.max(0, Math.round((m || document.querySelector("main")).getBoundingClientRect().top + pageYOffset - n.offsetHeight - (m ? 16 : 0))));
+  }, show = (to) => {
+    TO = to || "";
     tab();
     jump();
     requestAnimationFrame(jump);
@@ -698,7 +749,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     if (a.hash !== location.hash) history.pushState(null, "", a.hash);
-    show();
+    show(a.dataset.to);
   });
   addEventListener("popstate", () => {
     tab();
