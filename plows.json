@@ -1,0 +1,17 @@
+{
+  "at": "2027-01-02T14:15:13.426Z",
+  "streets": [
+    {
+      "name": "Lausanne Way, loop off Hansel",
+      "plowed": "2027-01-01T20:35:59.080Z"
+    },
+    {
+      "name": "Hansel Avenue",
+      "plowed": "2027-01-02T08:58:50.256Z"
+    },
+    {
+      "name": "Northwoods Boulevard, Donner Pass Road to Hansel",
+      "plowed": "2027-01-02T07:39:28.750Z"
+    }
+  ]
+}
