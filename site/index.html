@@ -611,7 +611,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   const obs = async () => {
     var _a;
     const p = (await getj("https://api.weather.gov/stations/KTRK/observations/latest")).properties, o = D.town, t = Date.parse(p.timestamp);
-    const m = p.rawMessage || "", wxs = p.textDescription || (/ \+\w*SN/.test(m) ? "Heavy Snow" : / -\w*SN/.test(m) ? "Light Snow" : / \w*SN /.test(m) ? "Snow" : / [+-]?\w*FZRA/.test(m) ? "Freezing Rain" : / [+-]?\w*RA /.test(m) ? "Rain" : / FG /.test(m) ? "Fog" : / (OVC|BKN|VV)\d/.test(m) ? "Cloudy" : / (SCT|FEW)\d/.test(m) ? "Partly Cloudy" : / (CLR|SKC) /.test(m) ? "Clear" : "");
+    const m = p.rawMessage || "", wxs = p.textDescription || (/ \+\w*SN/.test(m) ? "Heavy Snow" : / -\w*SN/.test(m) ? "Light Snow" : / \w*SN /.test(m) ? "Snow" : / [+-]?\w*FZRA/.test(m) ? "Freezing Rain" : / [+-]?\w*RA /.test(m) ? "Rain" : / FZFG /.test(m) ? "Freezing Fog" : / FG /.test(m) ? "Fog" : / (BR|HZ|FU) /.test(m) ? "Mist or Haze" : / (OVC|BKN|VV)\d/.test(m) ? "Cloudy" : / (SCT|FEW)\d/.test(m) ? "Partly Cloudy" : / (CLR|SKC) /.test(m) ? "Clear" : m ? "No rain or snow" : "");
     if (!t || !wxs) throw Error("no data");
     const f = p.temperature.value == null ? "" : ", " + Math.round(p.temperature.value * 9 / 5 + 32) + "°F", v = p.visibility.value, mi = v == null ? null : v / 1609.34, vis = mi == null ? "" : mi < 0.2 ? "Visibility under a quarter mile" : mi < 9 ? "Visibility " + (mi < 1 ? mi.toFixed(1) : Math.round(mi)) + " mi" : "Visibility good";
     (_a = o.base) != null ? _a : o.base = o.lines;
@@ -700,7 +700,7 @@ if(!window.ResizeObserver)window.ResizeObserver=function(f){this.observe=functio
   let SKY = [];
   const sky = async () => {
     const f = (await getj("https://api.weather.gov/stations/KTRK/observations?limit=100")).features.map((x) => x.properties);
-    SKY = f.map((p) => {
+    SKY = f.filter((p) => p.textDescription || p.rawMessage).map((p) => {
       const m = (p.textDescription || "") + " " + (p.rawMessage || "");
       return [Date.parse(p.timestamp), /heavy[^,]*snow|blizzard| \+\w*SN/i.test(m) ? 2 : /snow| -?\w*SN\b/i.test(m) ? 1 : 0];
     }).filter((x) => x[0]).sort((x, y) => x[0] - y[0]);
